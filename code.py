@@ -20,8 +20,8 @@ def view_contacts(contacts):
         print("No contacts yet..")
         return
     
-    for number,contact in enumerate(contacts,start=1):
-        print(f"[{number}] : {contact['number']}")
+    for phone,contact in enumerate(contacts,start=1):
+        print(f"[{phone}] : {contact['phone']}")
         
 
 def add_contacts():
@@ -44,11 +44,91 @@ def add_contacts():
     contacts.append({"name": name, "phone": number, "email": email_address}) 
     save_contacts(contacts)  
     print(f"Added: {name}")
+  
+ 
+def search_contacts(contacts):
+    search = input("What you looking for ?    ").strip().lower()
+    if not search:
+        print("Type someone's name ..  ")
+        return
+    found = []
+    for contact in contacts:
+        if search in contact["name"].lower():
+            found.append(contact)
+    
+    if not found:
+        print("No found")
+        return
+    else:
+        print(f"Found {len(found)} contact(s):")
+        view_contacts(found)
+            
+        
+def edit_contact(contacts):
+    view_contacts(contacts)
+    if not contacts:
+        return []
+    
+    try:
+        number = int(input("which Contact number you want to edit:   "))
+        if number < 1:
+            print('Not valid')
+            return
+        contact = contacts[number - 1]
+    except ValueError:
+        print("Please enter a number.") 
+        return    
+               
+    except IndexError:
+        print("choose the number from the list")
+        return
+    
+    print("Press Enter to keep the current value.")
+    
+    new_name = input(f"please type the new name of {contact['name']:}").strip()
+    if new_name:
+        contact['name'] = new_name
+    else:
+        print("Phone not changed (digits only).")
+        
+    new_email = input(f"Type the new email if {contact['email']}").strip()
+    if new_email:
+        contact['email'] = new_email
+    else:
+         print("Email not changed (must contain @).")
+    save_contacts(contacts)
+    print("Contact updated.")
+    
+    
+def delete_contact(contacts):
+    view_contacts(contacts)
+    if not contacts:
+        return []
+    
+    try:
+        contact_number = int(input('Which number you wanna delete?   '))
+        if contact_number < 1:
+            print('Not valid. Choose a number from the list')
+            return
+        contact = contacts[contact_number-1]
+    except ValueError:
+        print("Please type e number form the list")
+        return
+    except IndexError:
+        print("Not valid..")
+        return
+    
+    
+    
+    confirm = input(f"Are your sure you want to delete the contact {contact['name']} y/n?")
+    if not confirm == 'y':
+        print("canceled")
+        return
+    contacts.pop(contact_number-1)
+    save_contacts(contacts)
+    print("One contact deleted..")
     
         
-    
-
- 
     
 # ---- Program starts here ----
 contacts = load_contacts()
@@ -68,11 +148,11 @@ while True:
     elif choice == "2":
         add_contacts()
     elif choice == "3":
-        print("Coming soon")
+        search_contacts(contacts)
     elif choice == "4":
-        print("Coming soon")
+        edit_contact(contacts)
     elif choice == "5":
-        print("Coming soon")
+        delete_contact(contacts)
     elif choice == "6":
         print("Goodbye!")
         break
